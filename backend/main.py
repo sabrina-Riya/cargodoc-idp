@@ -7,6 +7,7 @@ import os
 import sqlite3
 import tempfile
 import threading
+import time
 from functools import lru_cache
 from pathlib import Path
 
@@ -21,6 +22,7 @@ from backend.extractor import (ConfigError, ExtractionError, create_client,
 from backend.ocr_engine import OCREngine, OCRError
 from backend.pdf_loader import PDFLoadError, load_pdf
 from backend.reconciler import reconcile
+from backend.review import apply_review, create_review_router
 from backend.schemas import InvoiceExtraction, PackingListExtraction
 from backend.validator import validate_invoice
 
@@ -51,6 +53,9 @@ def _error(status: int):
     return handler
 
 
+app.include_router(create_review_router(get_db))
+
+
 for error, code in ((PDFLoadError, 422), (ExtractionError, 502),
                     (ConfigError, 503), (OCRError, 503)):
     app.add_exception_handler(error, _error(code))
@@ -63,6 +68,7 @@ async def database_error(request: Request, exc: sqlite3.Error) -> JSONResponse:
 
 
 def _process(upload: UploadFile, doc_type: str, db, ocr, client) -> dict:
+    started = time.perf_counter()
     name = Path((upload.filename or "").replace("\\", "/")).name
     if not name.lower().endswith(".pdf"):
         raise HTTPException(415, "Only .pdf files are accepted")
@@ -71,8 +77,8 @@ def _process(upload: UploadFile, doc_type: str, db, ocr, client) -> dict:
         raise HTTPException(413, "File is larger than 10 MB")
     if not data.startswith(b"%PDF-"):
         raise HTTPException(415, "File content is not a PDF")
+    # Windows can hold the PDF open briefly; do not fail the request over cleanup
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
-
         path = Path(folder) / "upload.pdf"  # never use the client's filename on disk
         path.write_bytes(data)
         pages = load_pdf(path)
@@ -88,10 +94,11 @@ def _process(upload: UploadFile, doc_type: str, db, ocr, client) -> dict:
         payload["validation"] = {**report.model_dump(mode="json"),
                                  "status": report.status.value}
         review = review or report.needs_review
+    payload["processing_seconds"] = round(time.perf_counter() - started, 2)
     document_id = db.save_document(
         doc_type, name, hashlib.sha256(data).hexdigest(), len(pages), payload,
         "needs_review" if review else "pending")
-    return db.get_document(document_id)
+    return {**db.get_document(document_id), "document_id": document_id}
 
 
 @app.get("/api/health")
@@ -125,10 +132,15 @@ def _load(db: Database, document_id: str, doc_type: str) -> dict:
     return document["extraction"]
 
 
+def _load_current(db: Database, document_id: str, doc_type: str) -> tuple[dict, int]:
+    """Latest human-reviewed version, or the original extraction if never reviewed."""
+    return apply_review(document_id, _load(db, document_id, doc_type))
+
+
 @app.post("/api/reconcile", status_code=201)
 def reconcile_documents(body: ReconcileRequest, db=Depends(get_db)) -> dict:
-    invoice = _load(db, body.invoice_id, "invoice")
-    packing = _load(db, body.packing_list_id, "packing_list")
+    invoice, invoice_revision = _load_current(db, body.invoice_id, "invoice")
+    packing, packing_revision = _load_current(db, body.packing_list_id, "packing_list")
     result = reconcile(InvoiceExtraction.model_validate(invoice["data"]),
                        PackingListExtraction.model_validate(packing["data"]))
     for label, document in (("Invoice", invoice), ("Packing list", packing)):
@@ -137,6 +149,8 @@ def reconcile_documents(body: ReconcileRequest, db=Depends(get_db)) -> dict:
     if result.warnings and result.status == "matched":
         result.status = "needs_review"
     payload = result.model_dump(mode="json")
+    payload["document_revisions"] = {"invoice": invoice_revision,
+                                     "packing_list": packing_revision}
     record_id = db.save_reconciliation(
         body.invoice_id, body.packing_list_id, payload,
         "pending" if result.status == "matched" else "needs_review")

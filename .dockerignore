@@ -1,0 +1,7 @@
+**
+!requirements.txt
+!backend/**
+!frontend/**
+**/__pycache__
+**/*.db
+**/.env
