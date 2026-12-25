@@ -1,4 +1,4 @@
-"""Shared Pydantic v2 models. Missing information stays None; nothing is invented."""
+﻿"""Shared Pydantic v2 models. Missing information stays None; nothing is invented."""
 from __future__ import annotations
 
 import datetime as dt
@@ -43,6 +43,7 @@ class PageContent(StrictModel):
 class Extracted(StrictModel):
     """Base for extracted records: confidence is keyed by field name."""
     field_confidence: dict[str, Confidence] = Field(default_factory=dict)
+    field_sources: dict[str, str] = Field(default_factory=dict)  # field -> block id
 
     @model_validator(mode="after")
     def check_confidence_keys(self):
@@ -54,6 +55,7 @@ class Extracted(StrictModel):
 
 class InvoiceLineItem(Extracted):
     description: Optional[str] = None
+    product_code: Optional[str] = None
     hs_code: Optional[str] = None
     quantity: Optional[Quantity] = None
     unit: Optional[str] = None
@@ -78,6 +80,7 @@ class InvoiceExtraction(Extracted):
 
 class PackingLineItem(Extracted):
     description: Optional[str] = None
+    product_code: Optional[str] = None
     quantity: Optional[Quantity] = None
     unit: Optional[str] = None
     package_count: Optional[int] = Field(default=None, ge=0)
