@@ -15,21 +15,22 @@ RUN pip install --no-cache-dir -r requirements.txt \
 COPY backend/ backend/
 COPY frontend/ frontend/
 
-# HOME is on the volume so downloaded OCR models survive container restarts.
-ENV HOME=/data/home \
-    CARGODOC_DB=/data/cargodoc.db \
-    CARGODOC_REVIEW_DB=/data/cargodoc_reviews.db \
+# Use /tmp for writable storage on Hugging Face Spaces
+ENV HOME=/tmp/home \
+    CARGODOC_DB=/tmp/cargodoc.db \
+    CARGODOC_REVIEW_DB=/tmp/cargodoc_reviews.db \
     CARGODOC_API_URL=http://127.0.0.1:8000 \
     PYTHONUNBUFFERED=1
+
 RUN useradd --no-create-home appuser \
-    && mkdir -p /data/home \
-    && chown -R appuser /data
+    && mkdir -p /tmp/home \
+    && chown -R appuser /tmp/home
 USER appuser
-VOLUME /data
-EXPOSE 8000 8501
+
+EXPOSE 7860
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s CMD \
-    python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/health'); u.urlopen('http://127.0.0.1:8501/_stcore/health')"
+    python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/health'); u.urlopen('http://127.0.0')"
 
-# If either process exits, the container exits, so a restart policy can act.
-CMD ["bash", "-c", "uvicorn backend.main:app --host 0.0.0.0 --port 8000 & streamlit run frontend/app.py --server.address 0.0.0.0 --server.port 8501 --server.headless true --server.maxUploadSize 10 --browser.gatherUsageStats false & wait -n; exit 1"]
+# Run FastAPI on 8000 and Streamlit on Hugging Face's required port 7860
+CMD ["bash", "-c", "uvicorn backend.main:app --host 127.0.0.1 --port 8000 & streamlit run frontend/app.py --server.address 0.0.0.0 --server.port 7860 --server.headless true --server.maxUploadSize 10 --browser.gatherUsageStats false & wait -n; exit 1"]
