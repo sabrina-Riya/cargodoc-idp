@@ -1,4 +1,4 @@
-# CargoDoc AI
+﻿# CargoDoc AI
 
 Extracts data from commercial invoices and packing lists, checks the arithmetic, compares the
 two documents, and lets a person correct and approve the result.
@@ -91,7 +91,7 @@ Two terminals, from the project root:
 uvicorn backend.main:app --reload
 streamlit run frontend/app.py --server.address 127.0.0.1
 ```
-Dashboard: http://localhost:8501
+Local Dashboard: `http://localhost:8501` | Live Deployment: [https://onrender.com](https://onrender.com)
 
 ## Docker
 ```bash
@@ -192,6 +192,19 @@ Not yet measured. Fill in from `report.json`, with the date and dataset.
 To be added from the running application, using synthetic documents only. Save them in
 `docs/screenshots/`: upload view, review view with highlights, reconciliation, history.
 
+## Live Demo & Screenshots
+
+**Live Application:** [https://onrender.com](https://onrender.com) *(Free tier may take ~30s to wake on first load)*
+
+### reconciliation.png
+![reconciliation.png](screenshots/reconciliation.png.png)
+
+### review
+![review](screenshots/review)
+
+### upload.png
+![upload.png](screenshots/upload.png.png)
+
 ## Security
 - No authentication, authorisation or rate limiting. Run on your own machine only.
 - A web page open in your browser could send uploads to the local API and use your Gemini quota.
@@ -211,3 +224,5 @@ To be added from the running application, using synthetic documents only. Save t
 ## Future work
 Authentication and roles, a background job queue, page limits, original-file storage with
 retention rules, source highlighting on the PDF, more languages, PostgreSQL, CI.
+
+
