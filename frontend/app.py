@@ -485,7 +485,7 @@ def main() -> None:
 
         try:
             health = api("GET", "/api/health", timeout=5)
-            st.success("Backend connected")
+            pass
             if not health.get("gemini_key_configured"):
                 st.warning("GEMINI_API_KEY is not set, so extraction will fail.")
         except ApiError as exc:
@@ -501,5 +501,6 @@ def main() -> None:
 
 
 main()
+
 
 
