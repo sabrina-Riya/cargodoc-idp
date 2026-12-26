@@ -50,7 +50,6 @@ Streamlit, pandas, pytest, Docker.
 8. **Export.** The dashboard builds JSON and CSV from the saved data.
 
 ## API
-Interactive documentation: http://127.0.0.1:8000/docs
 
 | Method and path | Input | Returns |
 |---|---|---|
@@ -220,6 +219,7 @@ Not yet measured. Fill in from `report.json`, with the date and dataset.
 ## Future work
 Authentication and roles, a background job queue, page limits, original-file storage with
 retention rules, source highlighting on the PDF, more languages, PostgreSQL, CI.
+
 
 
 
