@@ -1,4 +1,4 @@
-"""CargoDoc AI review dashboard.
+﻿"""CargoDoc AI review dashboard.
 
 Presentation only: extraction, validation, matching and persistence all happen
 in the FastAPI backend, and this file talks to it over HTTP.
@@ -169,7 +169,8 @@ def page_upload() -> None:
     st.header("Upload and extract")
     st.caption("PDF only, up to 10 MB. Document text is sent to Google for extraction.")
     for column, doc_type in zip(st.columns(2), LABELS):
-        with column:
+        with column.container(border=True):
+
             st.subheader(LABELS[doc_type])
             upload = st.file_uploader(f"{LABELS[doc_type]} PDF", type="pdf",
                                       key=f"upload-{doc_type}")
@@ -211,7 +212,12 @@ def page_review() -> None:
     with left:
         preview(doc_type, f"rv-{doc_type}")
     with right:
-        st.markdown(f"**Review status:** {review['review_status'].replace('_', ' ')}")
+        status = review["review_status"]
+        st.badge(
+            status.replace("_", " ").title(),
+            color={"approved": "green", "needs_review": "orange"}.get(status, "gray"),
+        )
+
         b, c = st.columns(2)
         b.metric("Revision", review["revision"])
         seconds = review["processing_seconds"]
@@ -321,11 +327,11 @@ def page_reconciliation() -> None:
     rows = result_rows(result)
     status = result["status"]
     a, b, c, d = st.columns(4)
-    a.metric("Matched items", sum(r["status"] == "matched" for r in rows))
+    a.metric("Matched items", sum(r["status"] == "matched" for r in rows), border=True)
     b.metric("Mismatched items", sum(r["status"] in DISCREPANCY for r in rows),
-             help="Includes missing and unexpected products")
-    c.metric("Needs review", sum(r["status"] == "needs_review" for r in rows))
-    d.metric("Human review required", "No" if status == "matched" else "Yes")
+             help="Includes missing and unexpected products", border=True)
+    c.metric("Needs review", sum(r["status"] == "needs_review" for r in rows), border=True)
+    d.metric("Human review required", "No" if status == "matched" else "Yes", border=True)
     if status == "matched":
         st.success("All items match.")
     elif status == "mismatch":
@@ -356,7 +362,6 @@ def page_reconciliation() -> None:
             st.dataframe(pd.DataFrame(selected).style.apply(
                 lambda row: [colours.get(row["status"], AMBER)] * len(row), axis=1),
                 hide_index=True, width="stretch")
-
 
 def safe_csv(frame: pd.DataFrame) -> bytes:
     """Stop spreadsheet apps from running document text as a formula."""
@@ -451,7 +456,15 @@ def page_history() -> None:
 
 
 def main() -> None:
-    st.set_page_config(page_title="CargoDoc AI", page_icon="📦", layout="wide")
+    st.set_page_config(page_title="CargoDoc AI", page_icon="ðŸ“¦", layout="wide")
+
+st.markdown('''<style>
+div[data-testid="stVerticalBlockBorderWrapper"], div[data-testid="stMetric"] {
+    background-color: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+section[data-testid="stSidebar"] { border-right: 1px solid #CBD5E1; }
+</style>''', unsafe_allow_html=True)
     st.session_state.setdefault("docs", {})
     st.session_state.setdefault("recon", None)
     pages = {"Upload and extract": page_upload, "Review and correct": page_review,
@@ -460,7 +473,15 @@ def main() -> None:
     with st.sidebar:
         st.title("CargoDoc AI")
         st.caption("Document intelligence")
-        choice = st.radio("Navigation", list(pages))
+        icons = dict(zip(pages, ["ðŸ“¤", "ðŸ“", "ðŸ”", "â¬‡ï¸", "ðŸ•˜"]))
+        choice = st.radio(
+
+            "Navigation",
+            list(pages),
+            format_func=lambda p: f"{icons[p]}  {p}",
+        )
+        
+
         try:
             health = api("GET", "/api/health", timeout=5)
             st.success("Backend connected")
@@ -479,3 +500,4 @@ def main() -> None:
 
 
 main()
+

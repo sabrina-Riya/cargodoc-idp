@@ -1,4 +1,4 @@
-# One image holding the FastAPI backend and the Streamlit dashboard.
+﻿# One image holding the FastAPI backend and the Streamlit dashboard.
 FROM python:3.11-slim
 
 # libgomp1: PaddlePaddle. The others: OpenCV, which PaddleOCR imports.
@@ -14,6 +14,7 @@ RUN pip install --no-cache-dir -r requirements.txt \
 
 COPY backend/ backend/
 COPY frontend/ frontend/
+COPY .streamlit/ .streamlit/
 
 # Use /tmp for writable storage on Hugging Face Spaces
 ENV HOME=/tmp/home \
