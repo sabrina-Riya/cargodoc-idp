@@ -457,14 +457,15 @@ def page_history() -> None:
 
 def main() -> None:
     st.set_page_config(page_title="CargoDoc AI", page_icon="ðŸ“¦", layout="wide")
+    st.markdown('''<style>
+    div[data-testid="stVerticalBlockBorderWrapper"], div[data-testid="stMetric"] {
+        background-color: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 10px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+    section[data-testid="stSidebar"] { border-right: 1px solid #CBD5E1; }
+    </style>''', unsafe_allow_html=True)
 
-st.markdown('''<style>
-div[data-testid="stVerticalBlockBorderWrapper"], div[data-testid="stMetric"] {
-    background-color: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 10px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
-}
-section[data-testid="stSidebar"] { border-right: 1px solid #CBD5E1; }
-</style>''', unsafe_allow_html=True)
+
     st.session_state.setdefault("docs", {})
     st.session_state.setdefault("recon", None)
     pages = {"Upload and extract": page_upload, "Review and correct": page_review,
@@ -473,7 +474,7 @@ section[data-testid="stSidebar"] { border-right: 1px solid #CBD5E1; }
     with st.sidebar:
         st.title("CargoDoc AI")
         st.caption("Document intelligence")
-        icons = dict(zip(pages, ["ðŸ“¤", "ðŸ“", "ðŸ”", "â¬‡ï¸", "ðŸ•˜"]))
+        icons = dict(zip(pages, ["\U0001F4E4", "\U0001F4DD", "\U0001F50D", "\u2B07\uFE0F", "\U0001F558"]))
         choice = st.radio(
 
             "Navigation",
@@ -500,4 +501,5 @@ section[data-testid="stSidebar"] { border-right: 1px solid #CBD5E1; }
 
 
 main()
+
 
