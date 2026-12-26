@@ -27,10 +27,9 @@ RUN useradd --no-create-home appuser \
     && chown -R appuser /tmp/home
 USER appuser
 
-EXPOSE 7860
+EXPOSE 10000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s CMD \
-    python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/health'); u.urlopen('http://127.0.0')"
+    python -c "import urllib.request as u; u.urlopen('http://127.0.0'); u.urlopen('http://127.0.0')"
 
-# Run FastAPI on 8000 and Streamlit on Hugging Face's required port 7860
-CMD ["bash", "-c", "uvicorn backend.main:app --host 127.0.0.1 --port 8000 & streamlit run frontend/app.py --server.address 0.0.0.0 --server.port 7860 --server.headless true --server.maxUploadSize 10 --browser.gatherUsageStats false & wait -n; exit 1"]
+CMD ["bash", "-c", "uvicorn backend.main:app --host 127.0.0.1 --port 8000 & streamlit run frontend/app.py --server.address 0.0.0.0 --server.port 10000 --server.headless true --server.maxUploadSize 10 --browser.gatherUsageStats false & wait -n; exit 1"]
