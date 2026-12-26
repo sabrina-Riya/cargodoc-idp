@@ -91,7 +91,7 @@ Two terminals, from the project root:
 uvicorn backend.main:app --reload
 streamlit run frontend/app.py --server.address 127.0.0.1
 ```
-Local Dashboard: `http://localhost:8501` | Live Deployment: [https://onrender.com](https://onrender.com)
+Live Application: [https://cargodoc-idp.onrender.com](https://cargodoc-idp.onrender.com)
 
 ## Docker
 ```bash
@@ -188,22 +188,18 @@ Not yet measured. Fill in from `report.json`, with the date and dataset.
 | Median / p95 latency | |
 | Failure rate | |
 
-## Screenshots
-To be added from the running application, using synthetic documents only. Save them in
-`docs/screenshots/`: upload view, review view with highlights, reconciliation, history.
-
 ## Live Demo & Screenshots
 
-**Live Application:** [https://onrender.com](https://onrender.com) *(Free tier may take ~30s to wake on first load)*
+**Live Application:** [https://cargodoc-idp.onrender.com](https://cargodoc-idp.onrender.com) *(Free tier may take ~30s to wake on first load)*
 
-### reconciliation.png
-![reconciliation.png](screenshots/reconciliation.png.png)
+### 1. Cross-Document Reconciliation & Discrepancy Detection
+![Reconciliation Dashboard](screenshots/reconciliation.png)
 
-### review
-![review](screenshots/review)
+### 2. Structured Extraction & Human-in-the-Loop Review
+![Review and Correct](screenshots/review.png)
 
-### upload.png
-![upload.png](screenshots/upload.png.png)
+### 3. Document Upload & Extraction
+![Upload View](screenshots/upload.png)
 
 ## Security
 - No authentication, authorisation or rate limiting. Run on your own machine only.
@@ -224,5 +220,6 @@ To be added from the running application, using synthetic documents only. Save t
 ## Future work
 Authentication and roles, a background job queue, page limits, original-file storage with
 retention rules, source highlighting on the PDF, more languages, PostgreSQL, CI.
+
 
 
