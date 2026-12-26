@@ -25,3 +25,7 @@ Thumbs.db
 
 # Real documents go here, never in the repository
 private_docs/
+# Generated reports and outputs
+outputs/
+
+
