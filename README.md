@@ -96,7 +96,7 @@ Live Application: [https://cargodoc-idp.onrender.com](https://cargodoc-idp.onren
 ```bash
 docker build -t cargodoc .
 docker run --init --rm --env-file .env -v cargodoc-data:/data --memory 4g \
-  -p 127.0.0.1:8501:8501 -p 127.0.0.1:8000:8000 cargodoc
+  -p 127.0.0.1:10000:10000 -p 127.0.0.1:8000:8000 cargodoc
 ```
 (PowerShell: put the command on one line.) In `.env`, write values without quotes, because
 `--env-file` keeps them.

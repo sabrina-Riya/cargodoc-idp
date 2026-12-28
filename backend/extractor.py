@@ -13,7 +13,7 @@ from pydantic import BaseModel, ValidationError, create_model
 from backend.schemas import (InvoiceExtraction, InvoiceLineItem, PackingLineItem,
                              PackingListExtraction, PageContent)
 
-DEFAULT_MODEL = "gemini-3.8-flash"
+DEFAULT_MODEL = "gemini-2.5-flash"
 MAX_CHARS = 200_000
 UNGROUNDED_CONFIDENCE = 0.5
 META = {"field_confidence", "field_sources", "line_items"}
